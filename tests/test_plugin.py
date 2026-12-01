@@ -685,7 +685,8 @@ def test_on_windows_with_ebpf_for_windows_installed_its_listing_is_read(windows)
 
 def test_a_liminal_libs_older_than_the_floor_is_said_and_the_plugin_is_not_valid(linux, windows, monkeypatch):
     # the platform loads a plugin from its folder whatever its floor says: on an older library the plugin would word
-    # that library's facts as 1.60.0's, so it says which library it needs and serves nothing
+    # that library's facts as 1.60.0's, and before 1.66.0 hear no one who asks (0.1.6: 1.65.0 is refused now), so it
+    # says which library it needs and serves nothing
     import pathlib
 
     import liminal_libs
@@ -693,18 +694,18 @@ def test_a_liminal_libs_older_than_the_floor_is_said_and_the_plugin_is_not_valid
     assert f'dependencies = ["liminal-libs>={plugin.LIBS_FLOOR}"]' in pyproject
     for make in (linux, windows):
         p = make()[0]
-        monkeypatch.setattr(liminal_libs, "__version__", "1.59.0")
+        monkeypatch.setattr(liminal_libs, "__version__", "1.65.0")
         s = plain(p.status())
         assert (s["valid"], s["present"]) == (False, False)
-        assert s["why"] == s["summary"] == "this plugin needs liminal-libs 1.60.0 or newer, and this is 1.59.0"
+        assert s["why"] == s["summary"] == "this plugin needs liminal-libs 1.66.0 or newer, and this is 1.65.0"
         assert (s["tables"], s["forms"], s["actions"]) == ([], [], [])
         monkeypatch.setattr(liminal_libs, "__version__", plugin.LIBS_FLOOR)
         assert p.status()["valid"] is True
     # nothing else reads or runs on it either: the tray, the attach, the API facts, every hook, the command line
     for make, card in ((linux, "bpftool"), (windows, "eBPF for Windows")):
         p, fake, _ = make()
-        monkeypatch.setattr(liminal_libs, "__version__", "1.59.0")
-        said = "this plugin needs liminal-libs 1.60.0 or newer, and this is 1.59.0"
+        monkeypatch.setattr(liminal_libs, "__version__", "1.65.0")
+        said = "this plugin needs liminal-libs 1.66.0 or newer, and this is 1.65.0"
         assert p.present() is False
         p.attach(App())  # a served platform's attach: on an older library nothing read, nothing reclaimed
         assert p.snapshot() is None
@@ -716,12 +717,13 @@ def test_a_liminal_libs_older_than_the_floor_is_said_and_the_plugin_is_not_valid
                 getattr(p, hook)(*args)
         p.detach()
         monkeypatch.setattr(liminal_libs, "__version__", plugin.LIBS_FLOOR)
-    monkeypatch.setattr(liminal_libs, "__version__", "1.59.0")
+    monkeypatch.setattr(liminal_libs, "__version__", "1.65.0")
     assert cli.main(["status"]) == 1 and cli.main(["watch", "net"]) == 1
     words = plugin.libs_too_old
-    assert words("1.60.0") == words("1.60.1") == words("1.61.0") == words("2.0.0") == words("1.60.0rc1") == ""
-    assert words("1.6.0").endswith("and this is 1.6.0") and words("1.59.9").endswith("and this is 1.59.9")
-    assert words("") == ("this plugin needs liminal-libs 1.60.0 or newer, and this is a liminal-libs that does not "
+    assert words("1.66.0") == words("1.66.1") == words("1.67.0") == words("2.0.0") == words("1.66.0rc1") == ""
+    assert words("1.6.0").endswith("and this is 1.6.0") and words("1.65.9").endswith("and this is 1.65.9")
+    assert words("1.60.0").endswith("and this is 1.60.0")  # the floor before 0.1.6: it names no one who asks
+    assert words("") == ("this plugin needs liminal-libs 1.66.0 or newer, and this is a liminal-libs that does not "
                          "say its version")
     assert plugin.release_of("1.60.0rc1") == (1, 60, 0) and plugin.release_of("1.59") == (1, 59)
 

@@ -12,7 +12,7 @@ requires-python = ">=3.10"
 # (liminal_libs.ebpf and machines/etw.py, since 1.54.0); 1.60.0 is the floor: its net watch attaches (udpv6_sendmsg),
 # test signing is read without an administrator and names where (test_signing_source), a lost Windows source ends its
 # watch, and icons.js has eBPF's bee. The Linux runtime applies on any Linux, WSL included, from 1.57.0
-dependencies = ["liminal-libs>=1.60.0"]
+dependencies = ["liminal-libs>=1.66.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

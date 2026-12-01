@@ -22,7 +22,7 @@ watch needs only its backend. Whether the runtime is there, and why it cannot lo
 reason to be invalid: the platform detaches a plugin that is not valid, and its tabs and its watch service would go
 with it. `present()`, which the platform's tray asks, agrees with that (True wherever the plugin serves, asking
 nothing), so its icon stays in the tray while the list says it is active; whether this machine's eBPF runtime is there
-is the status' own `present`. The one place it serves nothing is a liminal-libs older than its floor, 1.60.0
+is the status' own `present`. The one place it serves nothing is a liminal-libs older than its floor, 1.66.0
 (`LIBS_FLOOR`): the platform loads a plugin from its folder whatever its pyproject says, so the plugin checks for
 itself (`libs_too_old`). There its status is not valid and says which library it needs, `present()` is False, its API
 facts say only that, and every hook refuses in the same words, the command line too.
@@ -284,7 +284,7 @@ Inside a WSL distribution the platform runs in, the Linux runtime applies (limin
 distribution's kernel as any other's: what WSL lacks shows in what is read. Main then ends with an Under WSL table of
 the plugin's own, from the library's `machines.linux.wsl`, `wsl_generation` and `systemd_runs` (reached through
 getattr; not the library's `wsl_table`, whose rows are the admin plugins' and the firewalls'). A library before 1.57.0
-refused a WSL kernel, in its own words, and had no helpers; the plugin needs 1.60.0 in any case. The table says:
+refused a WSL kernel, in its own words, and had no helpers; the plugin needs 1.66.0 in any case. The table says:
 
 - **This Linux**: WSL 2 (or 1) and the distribution's name, and whether systemd runs (as read; "not read" where the
   library cannot say). A WSL 2 kernel whose release names Microsoft (`...-microsoft-standard-WSL2`) is Microsoft's:

@@ -34,11 +34,12 @@ def release(version: str) -> tuple[int, ...]:
 
 def test_its_icon_is_its_makers_mark_drawn_by_the_library():
     """eBPF's bee, the maker's mark (the user's rule: a plugin's icon is its maker's mark), in liminal-libs' icons.js
-    from 1.60.0, the plugin's floor: a mark that is missing, or drawn under another name, fails it."""
+    from 1.60.0, below the plugin's floor (1.66.0 since 0.1.6): a mark that is missing, or drawn under another name,
+    fails it."""
     import liminal_libs
     from liminal_libs.ui import STATIC
 
-    assert release(module.LIBS_FLOOR) == MARKED  # the floor (pyproject's, LIBS_FLOOR) is the release with the mark
+    assert release(module.LIBS_FLOOR) >= MARKED  # the floor (pyproject's, LIBS_FLOOR) holds the mark
     assert release(liminal_libs.__version__) >= MARKED
     assert {p.ICON for p in assert_module_conforms(module)} == {"ebpf"}
     drawn = set(re.findall(r"^\s*([a-z]+):\s*'", (STATIC / "icons.js").read_text(encoding="utf-8"), re.M))

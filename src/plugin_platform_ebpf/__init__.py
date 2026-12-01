@@ -92,7 +92,7 @@ from liminal_libs.machines.windows import is_elevated
 
 try:  # who asks a hook, handed over in so many words (liminal-libs 1.66.0's apps/asking.py)
     from liminal_libs.apps import asking
-except ImportError:  # an older library hands no one over: every ask is its page's, as before
+except ImportError:  # a library below the floor (1.66.0) names no one: no ask is its page's there (0.1.6)
     asking = None
 
 from .apis import APIS, BPFTOOL, BPFTRACE, EBPF_WINDOWS, ETW, KERNEL, NPCAP, SOURCES, VERIFIED
@@ -150,7 +150,7 @@ MOUNTS_ITSELF = ("bpftool mounts it there first, as root (it stays mounted until
                  "restarts)")
 NETSH_DUMP = ("the plugin reads eBPF for Windows through netsh, which lists maps but cannot read one's entries (its "
               "bpftool port can)")
-LIBS_FLOOR = "1.60.0"  # pyproject's floor, checked by the plugin itself (libs_too_old)
+LIBS_FLOOR = "1.66.0"  # pyproject's floor, checked by the plugin itself (libs_too_old); 1.66.0 since 0.1.6: who asks
 LOST_SAID = ("a capture or an ETW session lost after it opened (an adapter removed, a session stopped from outside) "
              "ends the watch, its error in the source's own words, and its caller can start another")
 # Where test signing was read (liminal-libs 1.60.0's `test_signing_source`), as a page names that read
@@ -539,7 +539,8 @@ def release_of(version) -> tuple[int, ...]:
 def libs_too_old(version=None) -> str:
     """Why the liminal-libs here is older than the plugin's floor (LIBS_FLOOR, pyproject's), in words, or "" when it
     is new enough. The platform loads a plugin from its folder whatever its floor says, so the plugin checks its own:
-    an older library's facts would be worded as 1.60.0's (where test signing was read, a lost Windows source said)."""
+    an older library's facts would be worded as 1.60.0's (where test signing was read, a lost Windows source said),
+    and one before 1.66.0 names no one who asks (apps/asking.py), which its page's reads rest on (0.1.6)."""
     if version is None:
         version = getattr(liminal_libs, "__version__", "")
     version = str(version or "")
@@ -744,17 +745,15 @@ def for_its_page() -> bool:
     status or a tab starts no read of the runtime (the read that runs sudo -n on Linux: Read again is the page's, the
     user, 2026-11-26: "Page-only") and is answered without the programs, maps and links that read listed. The
     platform's attach, which names no one, still reads for its page (snapshot's `mine`), and the command line names
-    its page (as_its_page). A liminal-libs before 1.66.0 names no asker at all: there every ask is the page's, as
-    before."""
-    if asking is None:
-        return True
-    return asking.asker() == asking.PAGE
+    its page (as_its_page). The plugin needs liminal-libs 1.66.0, which names who asks (LIBS_FLOOR; the user,
+    2026-12-01: "Raise floor to 1.66.0"): were the module missing, no ask would be its page's, not even the page's."""
+    return asking is not None and asking.asker() == asking.PAGE
 
 
 def as_its_page():
     """The block asked as its page asks (asking.PAGE), the asker before put back after it: the command line's status
-    and tabs (0.1.6), which print what the page draws, though the shell they run in names no one. Nothing with a
-    liminal-libs before 1.66.0, where every ask is the page's."""
+    and tabs (0.1.6), which print what the page draws, though the shell they run in names no one. Nothing where the
+    asking module is missing (a library below the floor, 1.66.0): no ask is its page's there."""
     return asking.asking(asking.PAGE) if asking is not None else contextlib.nullcontext()
 
 

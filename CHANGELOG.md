@@ -15,15 +15,21 @@ at it, so the page's asks are told apart now.
   (`snapshot(mine=True)`), so the page's first look waits on nothing, though the platform attaches it naming no one.
 - **The command line names its page** for `status`, `compare` and `functions` (`as_its_page`), which print what its
   page draws, as before, though the shell they run in names no one.
-- On a library older than 1.66.0, which hands no asker over, every ask is the page's, as before.
+- **It needs liminal-libs 1.66.0 or newer** (`LIBS_FLOOR` and pyproject's floor, 1.60.0 until now; the user,
+  2026-12-01: "Raise floor to 1.66.0"): 1.66.0's `apps/asking.py` names who asks. On an older library the plugin is
+  not valid, says which library it needs, and reads and runs nothing, as below 1.60.0 before. Were the module missing
+  all the same, no ask would be its page's; until now every one was.
 - Its page draws the listing on liminal-platform 0.42.2 or newer: an older platform asks the page's status naming no
   one, which now gets it without them, and starts no read.
 
 Tests: `for_its_page` is true for its page's ask alone (not for no one, another plugin, the plugin's own name or a word
-almost the page's), and for every ask on a library before 1.66.0; with the last read old, a status and two tabs naming
-no one make no reading thread and run nothing, as another plugin's; the platform's attach naming no one reads once, a
-one-shot command's reads nothing; the command line prints its page's status from a shell that names no one. Each fails
-with its part undone. The suite's other tests ask as its page, as the platform's page does. No new requirement.
+almost the page's), and never where the asking module is missing, not even for the page's ask, which then starts no
+read; a library older than 1.66.0 (1.65.0) not valid, saying which it needs; with the last read old, a status and two
+tabs naming no one make no reading thread and run nothing, as another plugin's; the platform's attach naming no one
+reads once, a one-shot command's reads nothing; the command line prints its page's status from a shell that names no
+one. Each fails with its part undone. The suite's other tests ask as its page, as the platform's page does.
+
+Needs liminal-libs>=1.66.0.
 
 ## 0.1.5 (2026-11-26)
 

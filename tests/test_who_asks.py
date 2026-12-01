@@ -253,10 +253,9 @@ def test_a_status_or_tab_another_plugin_or_no_one_asks_starts_no_root_read_and_h
     read_done()
 
 
-def test_only_an_ask_that_names_its_page_is_its_page_s(monkeypatch):
+def test_only_an_ask_that_names_its_page_is_its_page_s():
     """0.1.6 (Monday list item 7): for_its_page is true for an ask naming its page (asking.PAGE) alone: not for one
-    that names no one, nor another plugin's, nor one naming the plugin itself, nor a word that is almost the page's.
-    On a liminal-libs before 1.66.0, which names no asker, every ask is the page's, as before."""
+    that names no one, nor another plugin's, nor one naming the plugin itself, nor a word that is almost the page's."""
     assert asking.asker() is None and plugin.for_its_page() is False  # no one named
     for who, mine in ((asking.PAGE, True), (None, False), ("neighbour", False), ("mcp", False), ("ebpf", False),
                       ("PAGE", False), ("page ", False)):
@@ -265,10 +264,26 @@ def test_only_an_ask_that_names_its_page_is_its_page_s(monkeypatch):
     with plugin.as_its_page():
         assert asking.asker() == asking.PAGE and plugin.for_its_page() is True
     assert asking.asker() is None  # the asker before, put back
-    monkeypatch.setattr(plugin, "asking", None)  # a library that hands no asker over
-    assert plugin.for_its_page() is True
-    with plugin.as_its_page():
-        assert plugin.for_its_page() is True
+
+
+def test_a_library_that_names_no_asker_never_counts_as_its_page(linux, monkeypatch, capsys):
+    """0.1.6 (the user, 2026-12-01: "Raise floor to 1.66.0"): the plugin needs liminal-libs 1.66.0, whose
+    apps/asking.py names who asks. Were the module missing all the same (a library below the floor), no ask would be
+    its page's, not even one the page makes, nor the command line's: until now every one was."""
+    p, fake, _ = linux()
+    monkeypatch.setattr(cli, "MACHINE", p)
+    monkeypatch.setattr(plugin, "asking", None)  # the module missing, as on a library before 1.66.0
+    assert plugin.for_its_page() is False
+    with plugin.as_its_page():  # nothing to name its page with
+        assert plugin.for_its_page() is False
+    with asking.asking(asking.PAGE):  # the page's ask, which the plugin cannot hear
+        st = p.status()
+    read_done()
+    assert fake.commands == [] and st["tables"] == [] and st["summary"].endswith("not read yet: its page reads it")
+    assert cli.main(["status"]) == 0  # read by the command itself, then printed as no one's
+    printed = json.loads(capsys.readouterr().out)
+    assert "lists" in printed and not {"Programs", "Maps", "Links"} & {t["title"] for t in printed["tables"]}
+    read_done()
 
 
 def test_the_platforms_attach_naming_no_one_still_reads_for_its_pages_first_look(linux):
