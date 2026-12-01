@@ -23,7 +23,7 @@ from datetime import datetime
 
 from liminal_libs.machines.plugin import CommandError
 
-from . import MACHINE, libs_too_old
+from . import MACHINE, as_its_page, libs_too_old
 
 POLL_S = 1.0  # how often a watch is read
 
@@ -108,9 +108,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     m = MACHINE
     try:
-        if args.what in ("status", "compare", "functions"):
-            m.read()
-            page = getattr(m, args.what)()
+        if args.what in ("status", "compare", "functions"):  # what its page draws, asked as its page (0.1.6)
+            with as_its_page():
+                m.read()
+                page = getattr(m, args.what)()
             print(json.dumps(page, indent=1))
             return 1 if args.what == "status" and not page.get("present") else 0
         if args.what == "watch":

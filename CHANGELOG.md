@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.1.6 (2026-12-01)
+
+An ask that names no one is no longer its page's (Monday list item 7; the user: "Yes, change it"). `for_its_page` took
+an ask naming no asker for the page's, since liminal-platform 0.42.1 drew the page from `GET /api/machines/ebpf`
+naming no one: any program on this PC reading that route started the read (`sudo -n` on Linux) once the last was old,
+and got the programs, maps and links it listed. liminal-platform 0.42.2 names its page there when its login shows you
+at it, so the page's asks are told apart now.
+
+- **Only an ask that names its page** (`asking.asker() == asking.PAGE`) starts a read and gets the programs, maps and
+  links tables, the forms and Read again. One that names no one (a program's read, the platform's own code) is
+  answered as another plugin's: from the read kept, without them, and with the `lists` line.
+- **The platform's attach still reads** the runtime on a thread (not a one-shot command's), as before: its own read
+  (`snapshot(mine=True)`), so the page's first look waits on nothing, though the platform attaches it naming no one.
+- **The command line names its page** for `status`, `compare` and `functions` (`as_its_page`), which print what its
+  page draws, as before, though the shell they run in names no one.
+- On a library older than 1.66.0, which hands no asker over, every ask is the page's, as before.
+- Its page draws the listing on liminal-platform 0.42.2 or newer: an older platform asks the page's status naming no
+  one, which now gets it without them, and starts no read.
+
+Tests: `for_its_page` is true for its page's ask alone (not for no one, another plugin, the plugin's own name or a word
+almost the page's), and for every ask on a library before 1.66.0; with the last read old, a status and two tabs naming
+no one make no reading thread and run nothing, as another plugin's; the platform's attach naming no one reads once, a
+one-shot command's reads nothing; the command line prints its page's status from a shell that names no one. Each fails
+with its part undone. The suite's other tests ask as its page, as the platform's page does. No new requirement.
+
 ## 0.1.5 (2026-11-26)
 
 A status or a tab another plugin asks starts no read as root: Liminal's complete review (Monday-list item 14, finding

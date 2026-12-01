@@ -8,11 +8,13 @@ be: the page's ask and an ask that names no one are refused. Before, any program
 headers: where sudo runs bpftool without a password a program was loaded into the kernel as root, its second
 confirmation (accept_load) being only an argument, and on any machine a watch was started and all it saw read. Read
 again (refresh) is the page's alone too (0.1.4; the user, 2026-11-26: "Page-only"); its status and its tabs are asked by
-anyone, as before, but asked by another plugin they start no read and hold no programs, maps or links (0.1.5). Asked
-through the library's own App (its ask names who asks as the platform's
+anyone, as before, but asked by another plugin they start no read and hold no programs, maps or links (0.1.5), nor
+asked naming no one (0.1.6, Monday list item 7), the command line naming its page; the platform's attach, which names
+no one, still reads for its page. Asked through the library's own App (its ask names who asks as the platform's
 does), over conftest's stand-in machines and watches: nothing runs."""
 from __future__ import annotations
 
+import json
 import threading
 import types
 
@@ -25,6 +27,7 @@ from liminal_libs.apps import App, asking  # noqa: E402
 from liminal_libs.apps.authorization import EnvironmentLogin  # noqa: E402
 from liminal_libs.machines.plugin import MachinePlugin  # noqa: E402
 import plugin_platform_ebpf as plugin  # noqa: E402
+import plugin_platform_ebpf.__main__ as cli  # noqa: E402
 from plugin_platform_ebpf import MACHINE  # noqa: E402
 
 CHANGES = ("load_program", "attach_program", "detach_program", "unload_program")
@@ -67,22 +70,32 @@ class Platform(App):
             return self.ask("ebpf", hook, *args)
 
     def on_its_own(self, hook, *args):
-        """As the app's own code asks a hook."""
-        return self.ask("ebpf", hook, *args)
+        """As the app's own code asks a hook, or a program over HTTP whom the login does not show at the page: no one
+        named."""
+        with asking.asking(None):
+            return self.ask("ebpf", hook, *args)
+
+
+def read_done() -> None:
+    """Every reading thread ended (5 s each at most)."""
+    for t in [t for t in threading.enumerate() if t.name == plugin.READER]:
+        t.join(5)
 
 
 @pytest.fixture
 def attached():
-    """attach(plugin) -> (app, neighbour): the plugin attached with another plugin to an app, the read its attach began
-    done; each let go after the test."""
+    """attach(plugin) -> (app, neighbour): the plugin attached with another plugin to an app, naming no one as the
+    platform attaches it, the read its attach began done; each let go after the test."""
     held: list[tuple[Platform, Neighbour, object]] = []
 
     def attach(p):
         app, neighbour = Platform(log=lambda m: None, login=EnvironmentLogin(env={})), Neighbour()
-        app.attach(p)
+        with asking.asking(None):
+            app.attach(p)
         app.attach(neighbour)
         held.append((app, neighbour, p))
-        assert p.snapshot(wait=5) is not None
+        read_done()
+        assert p.snapshot() is not None  # asked naming no one: the read its attach made, none started for this ask
         return app, neighbour
     yield attach
     for app, neighbour, p in held:
@@ -203,14 +216,15 @@ def test_no_hook_is_left_undeclared():
     assert warnings is None or warnings(MACHINE) == []
 
 
-def test_a_status_or_tab_another_plugin_asks_starts_no_root_read_and_holds_no_listing(linux, attached, clock,
-                                                                                    monkeypatch):
+def test_a_status_or_tab_another_plugin_or_no_one_asks_starts_no_root_read_and_holds_no_listing(linux, attached, clock,
+                                                                                                monkeypatch):
     """0.1.5 (Liminal's complete review, item 14's P2-2): Read again is the page's (0.1.4), yet a status asked once the
     last read was older than READ_S started the same read, sudo -n and all, on a thread, for whoever asked. Asked by
     another plugin (the MCP plugin's, for an agent you granted it), the status and the tabs now start no read: they are
     answered from the read kept, without its programs, maps and links (listed as root). Its page's status reads again
-    and holds them; so does one naming no one, as the platform (0.42.1) draws the page naming no one. Each reading
-    thread is counted as it is made, so no timing is relied on."""
+    and holds them. 0.1.6 (Monday list item 7; the user: "Yes, change it"): so is one naming no one answered, which was
+    the page's while the platform (0.42.1) drew the page naming no one; 0.42.2 names its page when its login shows you
+    there. Each reading thread is counted as it is made, so no timing is relied on."""
     p, fake, _ = linux()
     app, neighbour = attached(p)
     started = []
@@ -222,24 +236,76 @@ def test_a_status_or_tab_another_plugin_asks_starts_no_root_read_and_holds_no_li
     monkeypatch.setattr(plugin, "threading", types.SimpleNamespace(**{**vars(threading), "Thread": Counted}))
     clock.t += plugin.READ_S + 1  # the last read is old: a status of the page's would read again
     ran = list(fake.commands)
-    told = neighbour.wants("status")
-    for tab in ("compare", "functions"):
-        assert neighbour.wants(tab)["tables"]  # answered, from the read kept
-    assert started == [] and fake.commands == ran  # no thread made, nothing run (sudo -n neither)
-    assert told["valid"] is True and "listed on its page alone" in told["lists"]
-    assert told["forms"] == [] and told["actions"] == []
-    titles = [t["title"] for t in told["tables"]]
-    assert titles and not {"Programs", "Maps", "Links"} & set(titles)
-    assert "liminal_drop" not in repr(told)  # a program the read listed as root
+    for ask in (neighbour.wants, app.on_its_own):  # another plugin; no one (a program's read, the platform's own code)
+        told = ask("status")
+        for tab in ("compare", "functions"):
+            assert ask(tab)["tables"]  # answered, from the read kept
+        assert started == [] and fake.commands == ran  # no thread made, nothing run (sudo -n neither)
+        assert told["valid"] is True and "listed on its page alone" in told["lists"]
+        assert told["forms"] == [] and told["actions"] == []
+        titles = [t["title"] for t in told["tables"]]
+        assert titles and not {"Programs", "Maps", "Links"} & set(titles)
+        assert "liminal_drop" not in repr(told)  # a program the read listed as root
     whole = app.from_page("status")  # the page's: read again on a thread, and every table
     assert started == [plugin.READER]
     assert {"Programs", "Maps", "Links"} <= {t["title"] for t in whole["tables"]} and "lists" not in whole
     assert "liminal_drop" in repr(whole) and whole["actions"]
-    for t in [t for t in threading.enumerate() if t.name == plugin.READER]:
-        t.join(5)
-    clock.t += plugin.READ_S + 1
-    assert {"Programs", "Maps", "Links"} <= {t["title"] for t in app.on_its_own("status")["tables"]}
-    assert started == [plugin.READER, plugin.READER]  # one naming no one is the page's, as the platform draws it
-    for t in [t for t in threading.enumerate() if t.name == plugin.READER]:
-        t.join(5)
+    read_done()
+
+
+def test_only_an_ask_that_names_its_page_is_its_page_s(monkeypatch):
+    """0.1.6 (Monday list item 7): for_its_page is true for an ask naming its page (asking.PAGE) alone: not for one
+    that names no one, nor another plugin's, nor one naming the plugin itself, nor a word that is almost the page's.
+    On a liminal-libs before 1.66.0, which names no asker, every ask is the page's, as before."""
+    assert asking.asker() is None and plugin.for_its_page() is False  # no one named
+    for who, mine in ((asking.PAGE, True), (None, False), ("neighbour", False), ("mcp", False), ("ebpf", False),
+                      ("PAGE", False), ("page ", False)):
+        with asking.asking(who):
+            assert plugin.for_its_page() is mine, who
+    with plugin.as_its_page():
+        assert asking.asker() == asking.PAGE and plugin.for_its_page() is True
+    assert asking.asker() is None  # the asker before, put back
+    monkeypatch.setattr(plugin, "asking", None)  # a library that hands no asker over
+    assert plugin.for_its_page() is True
+    with plugin.as_its_page():
+        assert plugin.for_its_page() is True
+
+
+def test_the_platforms_attach_naming_no_one_still_reads_for_its_pages_first_look(linux):
+    """0.1.6: an ask that names no one starts no read now, and the platform attaches its plugins naming no one (the
+    lifecycle is its own act, liminal-platform 0.42.2). Its attach reads all the same, on its thread, as before: its own
+    read, so its page's first look waits on nothing; a one-shot command's attach reads nothing, as before. A status no
+    one asks then starts none: it is answered from that read."""
+    p, fake, _ = linux()
+    with asking.asking(None):
+        p.attach(types.SimpleNamespace(NAME="platform", once=False))
+        assert asking.asker() is None
+    read_done()
+    assert fake.asked("uname -r") == 1 and p.snapshot() is not None  # read once, by its attach
+    with asking.asking(None):
+        assert p.status()["valid"] is True and "listed on its page alone" in p.status()["lists"]
+    assert fake.asked("uname -r") == 1
+    p.detach()
+    q, qfake, _ = linux()
+    with asking.asking(None):
+        q.attach(types.SimpleNamespace(NAME="platform", once=True))  # a one-shot command's
+        assert q.status()["summary"].endswith("not read yet: its page reads it")  # no one's ask reads nothing either
+    read_done()
+    assert qfake.commands == [] and q.snapshot() is None
+    q.detach()
+
+
+def test_the_command_line_prints_its_pages_from_a_shell_that_names_no_one(linux, monkeypatch, capsys):
+    """0.1.6: python -m plugin_platform_ebpf status (the plugin's status as the platform's page reads it), compare and
+    functions print what its page draws, as before: they name its page, since an ask naming no one now holds no
+    programs, maps or links. The asker before is put back after."""
+    p, fake, _ = linux()
+    monkeypatch.setattr(cli, "MACHINE", p)
+    with asking.asking(None):  # a shell, as the platform's own code: no one named
+        assert cli.main(["status"]) == 0
+        assert asking.asker() is None
+    st = json.loads(capsys.readouterr().out)
+    assert {"Programs", "Maps", "Links"} <= {t["title"] for t in st["tables"]} and "lists" not in st
+    assert "liminal_drop" in json.dumps(st) and st["forms"] and st["actions"]
+    read_done()
 

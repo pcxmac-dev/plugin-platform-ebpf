@@ -127,6 +127,14 @@ class App:
         self.NAME, self.once = name, once
 
 
+@pytest.fixture(autouse=True)
+def from_its_page():
+    """Each ask here is its page's: asked as its page (asking.PAGE), as liminal-platform 0.42.2 names it (0.1.6: an ask
+    that names no one is not its page's, and starts no read). Who else asks, and what they get: test_who_asks.py."""
+    with plugin.as_its_page():
+        yield
+
+
 # -- the runtime, and nothing run to make it ---------------------------------------------------------------------
 
 def test_the_runtime_is_picked_by_the_system_the_platform_runs_on():

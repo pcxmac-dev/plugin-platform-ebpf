@@ -54,7 +54,8 @@ what it read, asks the risky changes twice, and holds the watches.
   again (refresh), which reads the runtime as root as well (the user, 2026-11-26: "Page-only"). The status and the
   tabs are asked by anyone, and the command line calls the code itself. Since 0.1.5 a status or a tab another plugin
   asks starts no read (the read that runs sudo -n is started for its page alone) and holds no programs, maps or links
-  table: what the last read listed as root is its page's.
+  table: what the last read listed as root is its page's. Since 0.1.6 so does one that names no one (a program's read),
+  the command line naming its page; the platform's attach still reads, for its page's first look.
 - What it attaches to (plugin API 2.2; the user, 2026-11-11: "each plugin should reflect the the API its attached to,
   and present links that provide documentation"): apis.py's cards; `api_facts` says what the last read and the watch
   service learned, asking nothing.
@@ -63,6 +64,7 @@ what it read, asks the risky changes twice, and holds the watches.
 """
 from __future__ import annotations
 
+import contextlib
 import functools
 import json
 import math
@@ -96,7 +98,7 @@ except ImportError:  # an older library hands no one over: every ask is its page
 from .apis import APIS, BPFTOOL, BPFTRACE, EBPF_WINDOWS, ETW, KERNEL, NPCAP, SOURCES, VERIFIED
 from .watch_service import WatchService
 
-__version__ = "0.1.5"
+__version__ = "0.1.6"
 SYSTEMS = ("linux", "windows")
 READ_S = 60.0  # the runtime read again once its read is this old (the platform asks the status every 30 s)
 FIRST_WAIT_S = 8.0  # how long a status, or a tab, waits for the first read
@@ -735,14 +737,25 @@ def _listed(runtime) -> tuple[dict, dict, tuple, bool]:
 
 def for_its_page() -> bool:
     """Whether the ask being answered is its page's (0.1.5; Liminal's complete review, item 14's P2-2): asked from the
-    page (asking.PAGE) or naming no one. Another plugin's ask is not: the MCP plugin's, for an agent you granted this
-    status, or any plugin's through the app. Such an ask of the status or a tab starts no read of the runtime (the read
-    that runs sudo -n on Linux: Read again is the page's, the user, 2026-11-26: "Page-only") and is answered without
-    the programs, maps and links that read listed. An ask that names no one is the page's: liminal-platform 0.42.1
-    draws the plugin's page from GET /api/machines/ebpf, which asks the status naming no one, and the platform's own
-    attach reads so too, so the page cannot be told from it here until the platform names its page there."""
-    who = asking.asker() if asking is not None else None
-    return who is None or who == asking.PAGE
+    page (asking.PAGE), and since 0.1.6 from the page alone (Monday list item 7; the user: "Yes, change it"). Another
+    plugin's ask is not (the MCP plugin's, for an agent you granted this status, or any plugin's through the app), and
+    now neither is an ask that names no one: liminal-platform 0.42.2 names its page when its login shows you there
+    (GET /api/machines/ebpf, its tabs asked by name), so a program's read is told from the page's. Such an ask of the
+    status or a tab starts no read of the runtime (the read that runs sudo -n on Linux: Read again is the page's, the
+    user, 2026-11-26: "Page-only") and is answered without the programs, maps and links that read listed. The
+    platform's attach, which names no one, still reads for its page (snapshot's `mine`), and the command line names
+    its page (as_its_page). A liminal-libs before 1.66.0 names no asker at all: there every ask is the page's, as
+    before."""
+    if asking is None:
+        return True
+    return asking.asker() == asking.PAGE
+
+
+def as_its_page():
+    """The block asked as its page asks (asking.PAGE), the asker before put back after it: the command line's status
+    and tabs (0.1.6), which print what the page draws, though the shell they run in names no one. Nothing with a
+    liminal-libs before 1.66.0, where every ask is the page's."""
+    return asking.asking(asking.PAGE) if asking is not None else contextlib.nullcontext()
 
 
 @dataclass
@@ -900,7 +913,7 @@ class EbpfPlugin(MachinePlugin):
     # default", and of the reads made with a key or with rights: "Page-only"): it reads the runtime again at once,
     # through sudo -n on Linux. With it every hook says who may ask it (liminal-libs 1.107.0's conformance.warnings
     # is empty). Its status and its tabs are asked by anyone; asked by another plugin they start no read and hold no
-    # programs, maps or links (0.1.5: for_its_page).
+    # programs, maps or links (0.1.5: for_its_page), nor asked naming no one (0.1.6).
     PAGE_ONLY_HOOKS = ("load_program", "attach_program", "detach_program", "unload_program", "show_program", "dump",
                        "refresh")
     # The watch service, asked only by another plugin through the platform, as it was built to be (the firewalls'
@@ -1061,12 +1074,13 @@ class EbpfPlugin(MachinePlugin):
                 if self._rt.reader is threading.current_thread():
                     self._rt.reader = None
 
-    def snapshot(self, fresh: bool = False, wait: float = 0.0) -> Snapshot | None:
+    def snapshot(self, fresh: bool = False, wait: float = 0.0, *, mine: bool | None = None) -> Snapshot | None:
         """The runtime as last read; read again on a thread when it is older than READ_S (or `fresh`). Only while
         there is no read yet (or `fresh`) is the thread waited for, `wait` seconds at most: an older read is given at
-        once, the new one following. Asked by another plugin (for_its_page False, 0.1.5) it starts no read and waits
-        for none: the read as it was kept, or None."""
-        mine = for_its_page()
+        once, the new one following. Asked by another plugin (for_its_page False, 0.1.5), or naming no one (0.1.6), it
+        starts no read and waits for none: the read as it was kept, or None. `mine` says it is the page's in place of
+        the asker: the attach's own read (0.1.6), which the platform asks naming no one."""
+        mine = for_its_page() if mine is None else mine
         with self._rt.lock:
             snap, reader = self._rt.snap, self._rt.reader
             if not mine:
@@ -1108,7 +1122,8 @@ class EbpfPlugin(MachinePlugin):
         """Attached by `app`: a watch may be started again (a detach refuses them); on Windows, at the plugin's first
         attach on the platform (not a one-shot command's), the ETW sessions a killed platform left are stopped; and,
         but for a one-shot command's attach (the platform's rule: it starts no background work of its own), the
-        runtime is read on a thread, so the page's first look waits on nothing. No watch is started here."""
+        runtime is read on a thread, so the page's first look waits on nothing: its own read, for its page, though the
+        platform attaches it naming no one, whose ask starts none (0.1.6). No watch is started here."""
         interface = super().attach(app, login)
         if libs_too_old():  # an older library: nothing read and nothing reclaimed (the status says why)
             return interface
@@ -1124,7 +1139,7 @@ class EbpfPlugin(MachinePlugin):
             except Exception:  # noqa: BLE001 - best effort, as the library's own: an attach never fails on it
                 pass
         if not getattr(app, "once", False):  # a one-shot command's status reads for itself, waiting on it
-            self.snapshot()
+            self.snapshot(mine=True)
         return interface
 
     def detach(self) -> None:
@@ -1147,7 +1162,7 @@ class EbpfPlugin(MachinePlugin):
             return {"present": False, "valid": False, "why": too_old, "summary": too_old, "tables": [], "forms": [],
                     "actions": []}
         snap = self.snapshot(wait=FIRST_WAIT_S)
-        if not for_its_page():  # another plugin's ask: no read started, and what the read listed as root left out
+        if not for_its_page():  # another plugin's ask, or no one's (0.1.6): no read started, the root listing left out
             if snap is None:
                 return {"valid": True, "summary": "this machine's eBPF runtime is not read yet: its page reads it",
                         "tables": [], "forms": [], "actions": [], "lists": LISTS_WORDS}

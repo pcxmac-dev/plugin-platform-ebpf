@@ -159,11 +159,12 @@ status or a tab another plugin asks (the MCP plugin's, for an agent you granted 
 starts no read: it is answered from the read kept, and the status holds no programs, maps or links table (listed as
 root) and none of the page's forms or Read again. Before, a status asked once the last read was over 60 s old started
 the same read as Read again, `sudo -n` and all, for whoever asked. The page's status reads again and holds everything.
-So does one that names no one: liminal-platform 0.42.1 draws the page from `GET /api/machines/ebpf`, which names no
-one, so a program on this PC reading that route still starts the read and sees the listing until the platform names
-its page there. The
-platform's check rests on its login's word that your browser is signed in, and a local login signs `secret` and
-`default` in with no password: it does not stop a program on this PC that signs itself in.
+Since 0.1.6 one that names no one is answered as another plugin's: liminal-platform 0.42.2 names its page on `GET
+/api/machines/ebpf` when its login shows you there, so a program on this PC reading that route starts no read and sees
+no listing. The command line names its page for `status`, `compare` and `functions`, and the platform's attach still
+reads the runtime on a thread, its own read for its page's first look. The platform's check rests on its login's word
+that your browser is signed in, and a local login signs `secret` and `default` in with no password: it does not stop
+a program on this PC that signs itself in.
 
 On Windows every change is refused, in words: eBPF for Windows' public builds are all test-signed, and on this PC Secure
 Boot and memory integrity keep them from loading. It also loads only native, signed .sys drivers, and only for an
@@ -453,7 +454,9 @@ runtimes and the watches are stand-ins, and a test that reaches the real thing f
 - `test_who_asks.py`: who may ask, through the library's own App (skipped on a liminal-libs before 1.66.0): the four
   changes refused to another plugin and to an ask that names no one, every confirmation said, nothing run or read;
   each run as root when the page asks it; the reads answered to a plugin; the watch service started, read and stopped
-  by another plugin alone, on Linux and on Windows, the page's ask and no one's making no watch.
+  by another plugin alone, on Linux and on Windows, the page's ask and no one's making no watch; a status or a tab
+  another plugin or no one asks starting no read and holding no listing, the platform's attach naming no one reading
+  once, and the command line printing its page's (0.1.6).
 
 Run them from this folder, with the library installed or on the path:
 
