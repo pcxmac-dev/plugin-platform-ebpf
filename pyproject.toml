@@ -7,6 +7,8 @@ name = "plugin-platform-ebpf"
 version = "0.1.6"  # the plugin's own release (CHANGELOG.md); the app shows it on the Plugins view
 description = "The eBPF API plugin for Liminal: this machine's eBPF runtime, the Linux-vs-Windows capability matrix, basic functions, and the watch service the firewalls' Filter tabs and trapdoor ask."
 readme = "README.md"
+# licence: 0BSD (LICENSE; what it and the software it uses ask, LICENSE.md). Not declared here as
+# license = "0BSD" (PEP 639) yet: that needs setuptools >= 77, and this build asks for setuptools>=68
 requires-python = ">=3.10"
 # the library it plugs into (the machine kind: liminal_libs.machines, plugin API 2.2) and its eBPF layer
 # (liminal_libs.ebpf and machines/etw.py, since 1.54.0); 1.60.0 is the floor: its net watch attaches (udpv6_sendmsg),
